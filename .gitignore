@@ -1,0 +1,8 @@
+data.img
+*.iso
+*.cpio.gz
+vmlinuz-virt
+alpine-iso/
+modloop/
+initramfs/lib/
+initramfs/bin/busybox
