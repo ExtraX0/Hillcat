@@ -45,3 +45,30 @@
 
    ```bash
    ./setup.sh
+   ```
+
+2. **Собрать initramfs**:
+
+   ```bash
+   ./build.sh
+   ```
+
+3. **Запустить в виртуалке**:
+
+    ```bash
+    qemu-system-x86_64 -m 512M \
+     -kernel ./vmlinuz-virt \
+     -initrd ./initramfs.cpio.gz \
+     -drive file=./data.img,format=raw,if=virtio \
+     -append "console=ttyS0" \
+     -nographic
+    ```
+
+##Структура
+
+**initramfs/init**        - главный init-скрипт
+**initramfs/bin/busybox** - набор утилит
+**initramfs/lib/modules** - модули ядра
+**setup.sh**              - подготовка окружения файлов
+**build.sh**              - сборка initramfs.cpio.gz
+**data.img**              - образ диска с данными для QEMU (нет в репозитории, т.к. создается setup.sh)
