@@ -63,6 +63,7 @@
      -append "console=ttyS0" \
      -nographic
     ```
+---
 
 ##Структура
 
@@ -72,3 +73,5 @@
 **setup.sh**              - подготовка окружения файлов
 **build.sh**              - сборка initramfs.cpio.gz
 **data.img**              - образ диска с данными для QEMU (нет в репозитории, т.к. создается setup.sh)
+
+---
