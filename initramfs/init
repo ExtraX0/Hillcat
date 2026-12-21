@@ -1,18 +1,47 @@
 #!/bin/sh
+B=/bin/busybox                      # ярлык
 
+$B mount -t proc     proc     /proc   # -t = тип ФС
+$B mount -t sysfs    sysfs    /sys
+$B mount -t devtmpfs devtmpfs /dev    # ядро само создаёт /dev/vda и т.д.
+$B hostname hillcat
 
-/bin/busybox mount -t proc proc /proc
-/bin/busybox mount -t sysfs sysfs /sys
-/bin/busybox mount -t devtmpfs devtmpfs /dev
+$B modprobe virtio_pci              # драйвер шины virtio
+$B modprobe virtio_blk              # драйвер диска -> появляется /dev/vda
+$B modprobe ext4
+$B modprobe overlay
 
-/bin/busybox hostname hillcat
+$B mkdir -p /mnt/data
+for dev in /dev/vd* /dev/sd*; do
+  [ -b "$dev" ] || continue         # -b = это блочное устройство? иначе пропуск
+  if $B blkid "$dev" 2>/dev/null | $B grep -q 'LABEL="hillcat_data"'; then
+    $B mount -t ext4 "$dev" /mnt/data
+    break
+  fi
+done
+if [ ! -d /mnt/data/lost+found ]; then   # lost+found = подпись ext4
+  echo "hillcat: no persistent disk, RAM-only"
+  exec /bin/sh
+fi
 
-/bin/busybox modprobe virtio_pci
-/bin/busybox modprobe virtio_blk
-/bin/busybox modprobe ext4
+# LOWER = база в RAM, отдельным монтированием (переживёт switch_root)
+$B mkdir -p /mnt/lower
+$B mount -t tmpfs tmpfs /mnt/lower  # tmpfs = ФС целиком в RAM
+$B cp -a /bin /mnt/lower/bin        # -a = архивно: рекурсия + сохранить симлинки/права
+$B mkdir -p /mnt/lower/etc /mnt/lower/proc /mnt/lower/sys /mnt/lower/dev \
+            /mnt/lower/tmp /mnt/lower/root /mnt/lower/mnt/data
 
-/bin/busybox mkdir -p /mnt/data
-/bin/busybox mount -t ext4 /dev/vda /mnt/data
+# UPPER и WORK на диске, MERGED = то, что станет корнем
+$B mkdir -p /mnt/data/upper /mnt/data/work /mnt/merged
+$B mount -t overlay overlay \
+  -o lowerdir=/mnt/lower,upperdir=/mnt/data/upper,workdir=/mnt/data/work \
+  /mnt/merged
 
+# переносим виртуальные ФС и диск ВНУТРЬ нового корня, чтобы они были видны после switch
+$B mount -t proc     proc     /mnt/merged/proc
+$B mount -t sysfs    sysfs    /mnt/merged/sys
+$B mount -t devtmpfs devtmpfs /mnt/merged/dev
+$B mount -o bind /mnt/data /mnt/merged/mnt/data   # bind = показать папку в другом месте
 
-exec /bin/sh
+# -c /dev/console = переоткрыть консоль (убирает "can't access tty")
+exec $B switch_root -c /dev/console /mnt/merged /bin/sh
