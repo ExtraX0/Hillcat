@@ -54,7 +54,7 @@ if [ ! -f vmlinuz-virt ] || [ ! -d initramfs/lib/modules ] || [ ! -x initramfs/b
 
  echo "Распаковка modloop для извлечения модулей..."
  unsquashfs -d "$TMP_EXTRACT/modloop-alpine" "$TMP_EXTRACT/boot/modloop-virt" >/dev/null
- cp -r "$TMP_EXTRACT/modlooop-alpine/modules/"* "$HILLCAT_DIR/initramfs/lib/modules/"
+ cp -r "$TMP_EXTRACT/modloop-alpine/modules/"* "$HILLCAT_DIR/initramfs/lib/modules/"
 else
  echo "Файлы уже есть, пропуск."
 fi
