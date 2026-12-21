@@ -66,11 +66,12 @@
 
 ##Структура
 
-**initramfs/init**        - главный init-скрипт
+**initramfs/init** - главный init-скрипт
 **initramfs/bin/busybox** - набор утилит
 **initramfs/lib/modules** - модули ядра
-**setup.sh**              - подготовка окружения файлов
-**build.sh**              - сборка initramfs.cpio.gz
-**data.img**              - образ диска с данными для QEMU (нет в репозитории, т.к. создается setup.sh)
+**setup.sh** - подготовка окружения файлов
+**build.sh** - сборка initramfs.cpio.gz
+**data.img** - образ диска с данными для QEMU (нет в репозитории, т.к. создается setup.sh)
 
+---
 ---
