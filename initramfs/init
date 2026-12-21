@@ -20,7 +20,7 @@ for dev in /dev/vd* /dev/sd*; do
   fi
 done
 if [ ! -d /mnt/data/lost+found ]; then   # lost+found = подпись ext4
-  echo "hillcat: no persistent disk, RAM-only"
+  echo "hillcat-init: no persistent disk, RAM-only"
   exec /bin/sh
 fi
 
