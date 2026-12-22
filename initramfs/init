@@ -28,6 +28,7 @@ fi
 $B mkdir -p /mnt/lower
 $B mount -t tmpfs tmpfs /mnt/lower  # tmpfs = ФС целиком в RAM
 $B cp -a /bin /mnt/lower/bin        # -a = архивно: рекурсия + сохранить симлинки/права
+$B cp -a /sbin /mnt/lower/sbin
 $B mkdir -p /mnt/lower/etc /mnt/lower/proc /mnt/lower/sys /mnt/lower/dev \
             /mnt/lower/tmp /mnt/lower/root /mnt/lower/mnt/data
 
@@ -41,7 +42,7 @@ $B mount -t overlay overlay \
 $B mount -t proc     proc     /mnt/merged/proc
 $B mount -t sysfs    sysfs    /mnt/merged/sys
 $B mount -t devtmpfs devtmpfs /mnt/merged/dev
-$B mount -o bind /mnt/data /mnt/merged/mnt/data   # bind = показать папку в другом месте
+$B mount -o bind /mnt/data /mnt/merged/mnt/data
 
-# -c /dev/console = переоткрыть консоль (убирает "can't access tty")
-exec $B switch_root -c /dev/console /mnt/merged /bin/sh
+
+exec $B switch_root -c /dev/console /mnt/merged /sbin/init

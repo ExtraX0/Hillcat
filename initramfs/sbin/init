@@ -1,0 +1,9 @@
+#!/bin/sh
+
+#Стадия 2 мини-инит
+
+trap "" CHLD
+while true; do
+ /bin/sh
+ echo "hillcat-init: shell exited, restarting..."
+done
